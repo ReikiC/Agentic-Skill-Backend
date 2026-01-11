@@ -35,6 +35,7 @@ dependencies = [
     "python-dotenv>=1.0.1",
     "pydantic>=2.6.0",  # 🆕 数据验证
     "httpx>=0.26.0",  # 🆕 异步 HTTP 客户端
+    "requests>=2.31.0",  # 用于示例客户端
 ]
 
 [build-system]
