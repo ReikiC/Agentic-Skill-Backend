@@ -6,6 +6,9 @@ from typing import Annotated
 
 from langchain_core.tools import tool
 
+# 项目根目录（用于 read_file 工具）
+PROJECT_ROOT = Path(__file__).parent.parent.parent
+
 
 @tool
 def search_documents(query: Annotated[str, "搜索关键词或问题"]) -> str:
@@ -189,3 +192,44 @@ def list_documents(directory: Annotated[str, "要列出的目录路径，留空�
         return output
     except Exception as e:
         return f"错误：无法列出目录内容: {str(e)}"
+
+
+@tool
+def read_file(file_path: Annotated[str, "项目内文件的绝对路径"]) -> str:
+    """读取项目内任意文件的内容（用于读取 SKILL.md 等项目文件）。
+    
+    此工具用于读取项目内的文件，例如 Skills 目录下的 SKILL.md 文件。
+    系统会告诉你确切的文件路径，直接使用该路径即可。
+    
+    Args:
+        file_path: 文件的绝对路径（如系统提示词中 Skills 列表提供的路径）
+        
+    Returns:
+        文件的完整内容
+    """
+    try:
+        full_path = Path(file_path)
+        
+        # 安全检查：确保路径在项目目录内
+        try:
+            resolved_path = full_path.resolve()
+            resolved_root = PROJECT_ROOT.resolve()
+            resolved_path.relative_to(resolved_root)
+        except (ValueError, RuntimeError):
+            return f"错误：安全检查失败，路径必须在项目目录内: {file_path}"
+        
+        # 检查文件是否存在
+        if not full_path.exists():
+            return f"错误：文件不存在: {file_path}"
+        
+        if not full_path.is_file():
+            return f"错误：这不是一个文件: {file_path}"
+        
+        # 读取文件内容
+        with open(full_path, 'r', encoding='utf-8') as f:
+            content = f.read()
+        
+        return f"文件: {file_path}\n\n{content}"
+    
+    except Exception as e:
+        return f"错误：无法读取文件: {str(e)}"

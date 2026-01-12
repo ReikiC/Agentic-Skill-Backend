@@ -39,7 +39,7 @@ def load_system_prompt() -> str:
     else:
         base_prompt = "你是一个企业知识库助手。"
     
-    # 获取 Skills 摘要
+    # 获取 Skills 摘要（渐进式披露模式）
     skill_loader = get_skill_loader()
     skills_summary = skill_loader.get_skills_summary()
     
@@ -54,19 +54,12 @@ def load_system_prompt() -> str:
 
 {tools_description}
 
-## 工作流程提示
+## 重要提示
 
-1. 当用户提出问题时，首先判断是否需要使用 document_query 技能
-2. 如果需要，根据技能说明选择合适的工具和策略
-3. 优先使用 search_documents 查找相关文档
-4. 使用 read_document 获取文档内容
-5. 必要时使用 list_documents 浏览目录结构
-6. **关键步骤**: 在获取文档内容后，你必须：
-   - 仔细阅读和理解文档内容
-   - 提取与用户问题相关的关键信息
-   - 用简洁清晰的语言重新组织答案
-   - 绝对不要直接返回工具返回的原始文档内容
-7. 最后以专业、友好的方式向用户提供总结后的答案
+- Skills 使用渐进式披露模式：你已经知道有哪些 skills 可用（见上方列表）
+- 当任务需要某个 skill 时，使用文件读取工具读取对应的 SKILL.md 文件
+- 不要尝试"加载"或"调用" skill，而是读取它的说明文档并遵循其中的工作流程
+- 每个 SKILL.md 包含详细的使用场景、策略和示例
 """
     
     return full_prompt
